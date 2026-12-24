@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package comment.v1;
+
+option go_package = "webook-rebuild/api/commentv1;commentv1";
+
+service CommentService {
+  rpc List(ListRequest) returns (ListResponse);
+  rpc Create(CreateRequest) returns (Comment);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+}
+
+message Comment {
+  int64 id = 1;
+  int64 article_id = 2;
+  int64 uid = 3;
+  string content = 4;
+  int64 reply_to = 5;
+  int64 reply_uid = 6;
+  int64 created_ms = 7;
+}
+
+message ListRequest {
+  int64 article_id = 1;
+  int64 before = 2; // 0 表示第一页；非零时只取小于该 ID 的评论。
+}
+
+message ListResponse {
+  repeated Comment items = 1;
+  int64 total = 2;
+  int64 next = 3; // 0 表示已无下一页。
+}
+
+// uid 必须由可信的 BFF 从已验证的会话中取得。
+message CreateRequest {
+  int64 article_id = 1;
+  int64 uid = 2;
+  string content = 3;
+  int64 reply_to = 4; // 0 表示直接评论文章。
+  string request_key = 5; // 可选；重试必须携带相同的操作键和有效载荷。
+}
+
+message DeleteRequest {
+  int64 article_id = 1;
+  int64 uid = 2;
+  int64 comment_id = 3;
+}
+
+message DeleteResponse {}

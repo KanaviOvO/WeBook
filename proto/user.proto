@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "webook-rebuild/api/userv1;userv1";
+
+service UserService {
+  rpc Signup(Credentials) returns (Identity);
+  rpc Login(Credentials) returns (Identity);
+}
+
+// 客户端只能交账号和密码，不能指定登录成哪个 UID。
+message Credentials {
+  string email = 1;
+  string password = 2;
+}
+
+// 只返回已核实的身份。密码哈希留在 User 内，签发令牌留在 BFF。
+message Identity {
+  int64 uid = 1;
+}
